@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShieldScan — Anti-Phishing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ══ CANVAS BACKGROUND ═════════════════════════ -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- ══ APP SHELL ══════════════════════════════════ -->
+  <div id="app">
+
+    <!-- ── NAV ───────────────────────────────────── -->
+    <nav id="nav">
+      <div class="nav-logo">
+        <div class="nav-logo-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 1L2 5v5c0 4.4 3.4 8.5 8 9.5 4.6-1 8-5.1 8-9.5V5L10 1z" fill="currentColor" opacity=".15"/>
+            <path d="M10 1L2 5v5c0 4.4 3.4 8.5 8 9.5 4.6-1 8-5.1 8-9.5V5L10 1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="nav-logo-name">ShieldScan</span>
+        <span class="nav-badge">v3.0</span>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-view="scanner">Escáner</button>
+        <button class="nav-tab" data-view="history">Historial</button>
+        <button class="nav-tab" data-view="education">Aprende</button>
+      </div>
+
+      <div class="nav-stats" id="navStats">
+        <div class="nav-stat">
+          <span class="nav-stat-n" id="statTotal">0</span>
+          <span class="nav-stat-l">análisis</span>
+        </div>
+        <div class="nav-stat">
+          <span class="nav-stat-n danger-text" id="statDanger">0</span>
+          <span class="nav-stat-l">peligros</span>
+        </div>
+      </div>
+
+      <!-- PRO badge + upgrade button -->
+      <div class="nav-pro-area">
+        <span id="proBadge" class="pro-badge free">Gratis</span>
+        <button class="btn-upgrade-nav" id="btnShowUpgrade">⚡ Activar PRO</button>
+      </div>
+    </nav>
+
+    <!-- ══ VIEWS ══════════════════════════════════ -->
+    <main id="main">
+
+      <!-- ── VIEW: SCANNER ──────────────────────── -->
+      <section id="view-scanner" class="view active">
+
+        <!-- HERO -->
+        <div class="hero">
+          <div class="hero-eyebrow">
+            <span class="hero-dot"></span>
+            Protección Anti-Phishing en tiempo real
+          </div>
+          <h1 class="hero-title">¿Es este enlace<br /><em>realmente seguro?</em></h1>
+          <p class="hero-sub">Un solo indicador grave basta para marcarlo peligroso. Sin promedios. Sin mentiras.</p>
+        </div>
+
+        <!-- INPUT CARD -->
+        <div class="input-card" id="inputCard">
+          <div class="input-row">
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M6.5 1.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM1 6.5a5.5 5.5 0 1 1 9.9 3.3l3.15 3.15a.75.75 0 1 1-1.06 1.06L9.8 10.9A5.5 5.5 0 0 1 1 6.5z" fill="currentColor"/>
+                </svg>
+              </span>
+              <input
+                id="urlInput"
+                class="url-input"
+                type="text"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="https://paypa1.com — pega cualquier enlace sospechoso..."
+              />
+              <button class="btn-paste" id="btnPaste" title="Pegar desde portapapeles">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <rect x="4" y="4" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M4 6H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </button>
+            </div>
+            <button class="btn-scan" id="btnScan">
+              <span class="btn-scan-icon">🛡️</span>
+              <span class="btn-scan-text">Analizar</span>
+            </button>
+          </div>
+
+          <!-- MODE SELECTOR -->
+          <div class="mode-bar">
+            <button class="mode-pill active" data-mode="full">🔬 Completo</button>
+            <button class="mode-pill" data-mode="fast">⚡ Rápido</button>
+            <button class="mode-pill" data-mode="domain">🌐 Dominio</button>
+            <button class="mode-pill" data-mode="ssl">🔒 Solo SSL</button>
+          </div>
+        </div>
+
+        <!-- SCAN PROGRESS (hidden until scan) -->
+        <div id="scanProgress" class="scan-progress hidden">
+          <div class="radar-wrap">
+            <div class="radar">
+              <div class="radar-ring r1"></div>
+              <div class="radar-ring r2"></div>
+              <div class="radar-ring r3"></div>
+              <div class="radar-sweep"></div>
+              <div class="radar-core"></div>
+              <div class="radar-ping" id="radarPing"></div>
+            </div>
+          </div>
+          <div class="progress-info">
+            <div class="progress-title">Escaneando URL</div>
+            <div class="progress-url" id="progressUrl">—</div>
+            <ul class="progress-steps" id="progressSteps">
+              <li class="pstep" data-step="ssl">🔒 Verificando SSL y protocolo</li>
+              <li class="pstep" data-step="brand">🎭 Detectando suplantación de marca</li>
+              <li class="pstep" data-step="typo">🔤 Analizando typosquatting</li>
+              <li class="pstep" data-step="keywords">🚨 Buscando palabras de phishing</li>
+              <li class="pstep" data-step="structure">📊 Analizando estructura</li>
+              <li class="pstep" data-step="rules">⚖️ Aplicando reglas críticas</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RESULTS (hidden until done) -->
+        <div id="results" class="results hidden">
+
+          <!-- VERDICT HERO -->
+          <div class="verdict-hero" id="verdictHero">
+            <div class="verdict-icon-wrap" id="verdictIconWrap">
+              <div class="verdict-ring verdict-ring-outer"></div>
+              <div class="verdict-ring verdict-ring-inner"></div>
+              <div class="verdict-icon" id="verdictIcon">🛡️</div>
+            </div>
+            <div class="verdict-info">
+              <div class="verdict-level" id="verdictLevel">—</div>
+              <div class="verdict-title" id="verdictTitle">—</div>
+              <div class="verdict-reason" id="verdictReason">—</div>
+              <div class="verdict-url" id="verdictUrl">—</div>
+              <div class="verdict-actions">
+                <button class="btn-explain" id="btnExplain">❓ ¿Por qué es peligroso?</button>
+                <button class="btn-protection" id="btnProtection">🛡️ Modo protección</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- DOMAIN COMPARE (shown only when typosquatting detected) -->
+          <div id="compareBox" class="compare-box hidden">
+            <div class="compare-header">
+              <span class="compare-badge">🔍 TYPOSQUATTING DETECTADO</span>
+              <span class="compare-method" id="compareMethod">—</span>
+            </div>
+            <div class="compare-row">
+              <div class="compare-item">
+                <div class="compare-label">Dominio legítimo</div>
+                <div class="compare-domain real" id="compareReal">—</div>
+              </div>
+              <div class="compare-vs">≠</div>
+              <div class="compare-item">
+                <div class="compare-label">Dominio analizado</div>
+                <div class="compare-domain fake" id="compareFake">—</div>
+              </div>
+            </div>
+            <div class="compare-explanation" id="compareExplanation">—</div>
+          </div>
+
+          <!-- TABS -->
+          <div class="tabs-bar" id="tabsBar">
+            <button class="result-tab active" data-tab="signals">🚨 Señales</button>
+            <button class="result-tab" data-tab="cards">🃏 Tarjetas</button>
+            <button class="result-tab" data-tab="simulation">⚠️ Simulación</button>
+            <button class="result-tab" data-tab="ai">🤖 IA</button>
+            <button class="result-tab" data-tab="reputation">⭐ Reputación</button>
+          </div>
+
+          <!-- TAB: SIGNALS -->
+          <div class="tab-content active" id="tab-signals">
+            <div class="signals-list" id="signalsList"></div>
+          </div>
+
+          <!-- TAB: CARDS -->
+          <div class="tab-content" id="tab-cards">
+            <div class="analysis-grid" id="analysisGrid"></div>
+          </div>
+
+          <!-- TAB: SIMULATION -->
+          <div class="tab-content" id="tab-simulation">
+            <div class="simulation-header">
+              <div class="simulation-title">⚠️ ¿Qué podría pasar si entras a este sitio?</div>
+              <div class="simulation-sub">Escenarios derivados del análisis de señales detectadas</div>
+            </div>
+            <div class="simulation-panel" id="simulationPanel"></div>
+          </div>
+
+          <!-- TAB: AI -->
+          <div class="tab-content" id="tab-ai">
+            <div class="ai-advisor">
+              <div class="ai-header">
+                <div class="ai-pulse"></div>
+                <span>Diagnóstico IA — Claude Sonnet</span>
+                <span class="ai-role-badge">ASESOR</span>
+              </div>
+              <div class="ai-body" id="aiBody">
+                <span class="typing-cursor">Generando diagnóstico</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: REPUTATION -->
+          <div class="tab-content" id="tab-reputation">
+            <div class="reputation-panel" id="reputationPanel"></div>
+          </div>
+
+          <!-- RESULT ACTIONS -->
+          <div class="result-actions">
+            <button class="btn-primary" id="btnNewScan">← Nueva URL</button>
+            <button class="btn-secondary" id="btnCopyReport">📋 Copiar reporte</button>
+            <button class="btn-secondary" id="btnExportJson">⬇️ Exportar JSON</button>
+            <button class="btn-secondary" id="btnShare">🔗 Compartir</button>
+          </div>
+        </div>
+
+        <!-- PROTECTION ALERT MODAL -->
+        <div class="modal-overlay hidden" id="protectionModal">
+          <div class="protection-modal">
+            <div class="protection-alert-icon">🚨</div>
+            <h2>¡Alerta de Phishing!</h2>
+            <p id="protectionMessage">Este sitio ha sido detectado como peligroso.</p>
+            <div class="protection-url" id="protectionUrl">—</div>
+            <div class="protection-btns">
+              <button class="btn-danger-action" id="btnStillGo">Ir de todas formas (riesgo)</button>
+              <button class="btn-safe-action" id="btnGoBack">← Volver al seguro</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ── VIEW: HISTORY ──────────────────────── -->
+      <section id="view-history" class="view">
+        <div class="view-header">
+          <h2>Historial de análisis</h2>
+          <button class="btn-secondary small" id="btnClearHistory">🗑️ Limpiar</button>
+        </div>
+        <div class="history-filters">
+          <button class="filter-pill active" data-filter="all">Todos</button>
+          <button class="filter-pill" data-filter="danger">Peligrosos</button>
+          <button class="filter-pill" data-filter="warn">Sospechosos</button>
+          <button class="filter-pill" data-filter="safe">Seguros</button>
+        </div>
+        <div id="historyStats" class="history-stats"></div>
+        <div class="history-list" id="historyList">
+          <div class="empty-state">
+            <div class="empty-icon">🕒</div>
+            <div class="empty-text">Aún no has analizado ninguna URL</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW: EDUCATION ────────────────────── -->
+      <section id="view-education" class="view">
+        <div class="view-header">
+          <h2>Modo Educativo</h2>
+          <span class="view-subtitle">Aprende a identificar phishing</span>
+        </div>
+        <div class="edu-grid" id="eduGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ── UPGRADE MODAL ────────────────────────────────────── -->
+  <div class="modal-overlay hidden" id="upgradeModal">
+    <div class="upgrade-modal">
+      <button class="upgrade-close" id="btnCloseUpgrade">✕</button>
+      <div class="upgrade-icon">⚡</div>
+      <h2 class="upgrade-title">ShieldScan PRO</h2>
+      <p class="upgrade-sub">Desbloquea el análisis completo con IA avanzada</p>
+      <ul class="upgrade-features">
+        <li class="upgrade-feat"><span class="feat-check">✓</span> Diagnóstico IA detallado (Claude Sonnet)</li>
+        <li class="upgrade-feat"><span class="feat-check">✓</span> Simulación de ataques desbloqueada</li>
+        <li class="upgrade-feat"><span class="feat-check">✓</span> Historial completo (50 análisis)</li>
+        <li class="upgrade-feat"><span class="feat-check">✓</span> Todas las señales sin límite</li>
+        <li class="upgrade-feat free-item"><span class="feat-x">✗</span> Sin análisis IA (versión gratis)</li>
+        <li class="upgrade-feat free-item"><span class="feat-x">✗</span> Solo 5 señales visibles</li>
+      </ul>
+      <div class="upgrade-test-banner">🧪 Modo test — activación gratuita para probar</div>
+      <button class="btn-activate-pro" id="btnActivatePro">⚡ Activar PRO — Test Gratuito</button>
+      <p class="upgrade-note">El token PRO se guarda en tu navegador.<br/>Sin tarjeta. Sin registro. Solo para pruebas.</p>
+    </div>
+  </div>
+
+  <!-- ── TOAST NOTIFICATION ────────────────────── -->
+  <div class="toast hidden" id="toast">
+    <span id="toastMsg">—</span>
+  </div>
+
+  <!-- ── SCRIPTS (order matters: analyzer first, then app) -->
+  <script src="analyzer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
